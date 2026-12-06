@@ -1,0 +1,33 @@
+[project]
+name = "fitcoach"
+version = "0.1.0"
+description = "Log weight, workouts and meals, forecast your progress, and chat with an AI coach that reads your own data."
+readme = "README.md"
+authors = [{ name = "Mostafa" }]
+requires-python = ">=3.12"
+# Runtime libraries are added in the week we first need them (FastAPI in week 1, ...).
+dependencies = []
+
+[dependency-groups]
+# Tools for developing, not needed to run the app.
+dev = [
+    "pre-commit",
+    "pytest",
+    "ruff",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/W: pycodestyle, F: pyflakes (real bugs), I: import order, B: bugbear (likely bugs),
+# UP: modern Python syntax, SIM: simplifications.
+select = ["E", "W", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
