@@ -5,8 +5,12 @@ description = "Log weight, workouts and meals, forecast your progress, and chat 
 readme = "README.md"
 authors = [{ name = "Mostafa" }]
 requires-python = ">=3.12"
-# Runtime libraries are added in the week we first need them (FastAPI in week 1, ...).
-dependencies = []
+# Runtime libraries, added in the week we first need them.
+dependencies = [
+    "fastapi[standard]>=0.165.2",
+    "pydantic-settings>=2.16.4",
+    "sqlmodel>=0.0.50",
+]
 
 [dependency-groups]
 # Tools for developing, not needed to run the app.
