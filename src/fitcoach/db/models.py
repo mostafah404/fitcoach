@@ -1,0 +1,140 @@
+"""Database tables.
+
+Each class with ``table=True`` is one table; each attribute is one column.
+
+Every table follows the same two-class pattern:
+
+- ``XxxBase``: the fields a user can send, with their validation rules. It is NOT a
+  table. In step 4 the API's request models (e.g. ``DailyLogCreate``) build on it.
+- ``Xxx(XxxBase, table=True)``: the real table. Adds what only the database decides:
+  the ``id`` primary key and the ``created_at`` timestamp.
+
+We write ``dt.date`` (not ``date``) because one column is itself called ``date``;
+``dt.`` keeps the column name and the type from being confused.
+
+Why split them? A user must never choose their own ``id`` or ``created_at``, and
+SQLModel only runs validation on non-table models, so the rules live in the Base class.
+"""
+
+import datetime as dt
+from enum import StrEnum
+
+from sqlmodel import Field, Relationship, SQLModel
+
+
+def utc_now() -> dt.datetime:
+    """Current time in UTC. Storing UTC avoids time-zone and daylight-saving bugs."""
+    return dt.datetime.now(dt.UTC)
+
+
+# ---------------------------------------------------------------------------
+# Choices: a column that only accepts a fixed set of values.
+# StrEnum members are also plain strings, so they turn into JSON nicely.
+# ---------------------------------------------------------------------------
+
+
+class MealType(StrEnum):
+    BREAKFAST = "breakfast"
+    LUNCH = "lunch"
+    DINNER = "dinner"
+    SNACK = "snack"
+
+
+class MealSource(StrEnum):
+    MANUAL = "manual"  # typed in by the user
+    AI = "ai"  # estimated by the meal parser (week 7)
+
+
+class WorkoutKind(StrEnum):
+    STRENGTH = "strength"
+    CARDIO = "cardio"
+
+
+# ---------------------------------------------------------------------------
+# daily_log: one row per day
+# ---------------------------------------------------------------------------
+
+
+class DailyLogBase(SQLModel):
+    # unique=True: the database itself refuses a second row for the same day.
+    # index=True: makes "find the log for this date" fast.
+    date: dt.date = Field(unique=True, index=True)
+    weight_kg: float | None = Field(default=None, gt=20, lt=400)
+    steps: int | None = Field(default=None, ge=0, le=150_000)
+    sleep_hours: float | None = Field(default=None, ge=0, le=24)
+    notes: str | None = Field(default=None, max_length=1000)
+
+
+class DailyLog(DailyLogBase, table=True):
+    __tablename__ = "daily_log"
+
+    id: int | None = Field(default=None, primary_key=True)
+    created_at: dt.datetime = Field(default_factory=utc_now)
+
+
+# ---------------------------------------------------------------------------
+# meal: one row per meal
+# ---------------------------------------------------------------------------
+
+
+class MealBase(SQLModel):
+    date: dt.date = Field(index=True)
+    eaten_at: dt.time | None = None
+    meal_type: MealType
+    description: str = Field(min_length=1, max_length=500)
+    calories: int = Field(ge=0, le=10_000)
+    protein_g: float | None = Field(default=None, ge=0, le=1000)
+    carbs_g: float | None = Field(default=None, ge=0, le=2000)
+    fat_g: float | None = Field(default=None, ge=0, le=1000)
+    source: MealSource = MealSource.MANUAL
+
+
+class Meal(MealBase, table=True):
+    __tablename__ = "meal"
+
+    id: int | None = Field(default=None, primary_key=True)
+    created_at: dt.datetime = Field(default_factory=utc_now)
+
+
+# ---------------------------------------------------------------------------
+# workout (one row per session) and workout_set (the sets inside it)
+# ---------------------------------------------------------------------------
+
+
+class WorkoutBase(SQLModel):
+    date: dt.date = Field(index=True)
+    kind: WorkoutKind
+    activity: str = Field(min_length=1, max_length=100)  # "running", "push day"
+    duration_min: float = Field(gt=0, le=600)  # needed for cardio calories (MET)
+    distance_km: float | None = Field(default=None, ge=0, le=500)
+    notes: str | None = Field(default=None, max_length=1000)
+
+
+class Workout(WorkoutBase, table=True):
+    __tablename__ = "workout"
+
+    id: int | None = Field(default=None, primary_key=True)
+    created_at: dt.datetime = Field(default_factory=utc_now)
+
+    # Not a column: a Python-side shortcut. workout.sets gives this session's sets.
+    # cascade_delete=True: deleting a workout also deletes its sets.
+    sets: list["WorkoutSet"] = Relationship(back_populates="workout", cascade_delete=True)
+
+
+class WorkoutSetBase(SQLModel):
+    exercise: str = Field(min_length=1, max_length=100)  # "bench press"
+    set_no: int = Field(ge=1, le=100)
+    reps: int = Field(ge=0, le=1000)
+    weight_kg: float | None = Field(default=None, ge=0, le=1000)  # None = bodyweight
+
+
+class WorkoutSet(WorkoutSetBase, table=True):
+    __tablename__ = "workout_set"
+
+    id: int | None = Field(default=None, primary_key=True)
+    # Foreign key: points at a row in the workout table. ondelete="CASCADE" makes the
+    # database itself remove the sets when their workout is deleted.
+    workout_id: int = Field(foreign_key="workout.id", index=True, ondelete="CASCADE")
+    created_at: dt.datetime = Field(default_factory=utc_now)
+
+    workout: Workout | None = Relationship(back_populates="sets")
