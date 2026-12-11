@@ -47,6 +47,7 @@ Requires [uv](https://docs.astral.sh/uv/).
 uv sync                       # create .venv and install everything
 cp .env.example .env          # then fill in your keys
 uv run pre-commit install     # enable the git commit checks
+uv run alembic upgrade head   # create or update the database (data/fitcoach.db)
 uv run pytest                 # run the tests
 uv run fastapi dev src/fitcoach/api/main.py   # start the API → http://127.0.0.1:8000/docs
 ```
