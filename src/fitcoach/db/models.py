@@ -19,7 +19,19 @@ SQLModel only runs validation on non-table models, so the rules live in the Base
 import datetime as dt
 from enum import StrEnum
 
+import sqlalchemy as sa
 from sqlmodel import Field, Relationship, SQLModel
+
+# Give every index and constraint a predictable name, e.g. "fk_workout_set_workout_id_workout".
+# Without this, some databases invent random names, and a later migration can't find a
+# constraint to change or drop it (SQLite's batch mode needs the names in particular).
+SQLModel.metadata.naming_convention = {
+    "ix": "ix_%(column_0_label)s",
+    "uq": "uq_%(table_name)s_%(column_0_name)s",
+    "ck": "ck_%(table_name)s_%(constraint_name)s",
+    "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+    "pk": "pk_%(table_name)s",
+}
 
 
 def utc_now() -> dt.datetime:
@@ -48,6 +60,22 @@ class MealSource(StrEnum):
 class WorkoutKind(StrEnum):
     STRENGTH = "strength"
     CARDIO = "cardio"
+
+
+def as_text(enum_cls: type[StrEnum]) -> sa.Enum:
+    """Store a choice as plain text, using its lowercase value ("breakfast").
+
+    By default SQLAlchemy would store the member NAME ("BREAKFAST") and, on Postgres,
+    create a special ENUM type that needs an awkward migration every time we add a new
+    choice. Plain text works the same on SQLite and Postgres; Pydantic already checks
+    that only allowed values get in.
+    """
+    return sa.Enum(
+        enum_cls,
+        native_enum=False,
+        values_callable=lambda members: [m.value for m in members],
+        length=20,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -80,13 +108,13 @@ class DailyLog(DailyLogBase, table=True):
 class MealBase(SQLModel):
     date: dt.date = Field(index=True)
     eaten_at: dt.time | None = None
-    meal_type: MealType
+    meal_type: MealType = Field(sa_type=as_text(MealType))
     description: str = Field(min_length=1, max_length=500)
     calories: int = Field(ge=0, le=10_000)
     protein_g: float | None = Field(default=None, ge=0, le=1000)
     carbs_g: float | None = Field(default=None, ge=0, le=2000)
     fat_g: float | None = Field(default=None, ge=0, le=1000)
-    source: MealSource = MealSource.MANUAL
+    source: MealSource = Field(default=MealSource.MANUAL, sa_type=as_text(MealSource))
 
 
 class Meal(MealBase, table=True):
@@ -103,7 +131,7 @@ class Meal(MealBase, table=True):
 
 class WorkoutBase(SQLModel):
     date: dt.date = Field(index=True)
-    kind: WorkoutKind
+    kind: WorkoutKind = Field(sa_type=as_text(WorkoutKind))
     activity: str = Field(min_length=1, max_length=100)  # "running", "push day"
     duration_min: float = Field(gt=0, le=600)  # needed for cardio calories (MET)
     distance_km: float | None = Field(default=None, ge=0, le=500)
