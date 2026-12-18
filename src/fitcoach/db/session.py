@@ -6,6 +6,7 @@
 """
 
 from collections.abc import Iterator
+from typing import Any
 
 from sqlalchemy import Engine, event
 from sqlmodel import Session, create_engine
@@ -13,13 +14,17 @@ from sqlmodel import Session, create_engine
 from fitcoach.config import settings
 
 
-def make_engine(url: str) -> Engine:
-    """Create an engine. SQLite needs two extra settings; other databases don't."""
+def make_engine(url: str, **engine_options: Any) -> Engine:
+    """Create an engine. SQLite needs two extra settings; other databases don't.
+
+    ``engine_options`` are passed straight to SQLAlchemy (tests use this to keep a
+    single in-memory database alive across threads).
+    """
     is_sqlite = url.startswith("sqlite")
     # SQLite connections normally refuse to be used from another thread; FastAPI may
     # run a request in a different thread than the one that opened the connection.
     connect_args = {"check_same_thread": False} if is_sqlite else {}
-    engine = create_engine(url, connect_args=connect_args)
+    engine = create_engine(url, connect_args=connect_args, **engine_options)
 
     if is_sqlite:
         # SQLite ignores foreign keys unless asked, on every new connection.
