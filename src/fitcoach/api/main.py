@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from fitcoach import __version__
+from fitcoach.api.routers import daily_logs, meals, workouts
 from fitcoach.config import settings
 
 app = FastAPI(
@@ -11,6 +12,11 @@ app = FastAPI(
     version=__version__,
     description="Log weight, workouts and meals; get forecasts and coaching.",
 )
+
+# Plug in each group of endpoints.
+app.include_router(daily_logs.router)
+app.include_router(meals.router)
+app.include_router(workouts.router)
 
 
 class HealthResponse(BaseModel):

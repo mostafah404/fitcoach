@@ -144,9 +144,14 @@ class Workout(WorkoutBase, table=True):
     id: int | None = Field(default=None, primary_key=True)
     created_at: dt.datetime = Field(default_factory=utc_now)
 
-    # Not a column: a Python-side shortcut. workout.sets gives this session's sets.
-    # cascade_delete=True: deleting a workout also deletes its sets.
-    sets: list["WorkoutSet"] = Relationship(back_populates="workout", cascade_delete=True)
+    # Not a column: a Python-side shortcut. workout.sets gives this session's sets,
+    # in the order they were logged. cascade_delete=True: deleting a workout also
+    # deletes its sets.
+    sets: list["WorkoutSet"] = Relationship(
+        back_populates="workout",
+        cascade_delete=True,
+        sa_relationship_kwargs={"order_by": "WorkoutSet.id"},
+    )
 
 
 class WorkoutSetBase(SQLModel):
