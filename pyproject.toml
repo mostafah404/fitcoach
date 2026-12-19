@@ -1,6 +1,6 @@
 [project]
 name = "fitcoach"
-version = "0.1.0"
+version = "0.2.0"
 description = "Log weight, workouts and meals, forecast your progress, and chat with an AI coach that reads your own data."
 readme = "README.md"
 authors = [{ name = "Mostafa" }]

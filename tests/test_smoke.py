@@ -1,7 +1,14 @@
-"""Smoke test: proves the package installs and imports. Real tests arrive in week 1."""
+"""Smoke test: the package installs, imports, and reports the version from pyproject.toml."""
+
+import tomllib
+from pathlib import Path
 
 import fitcoach
 
+PYPROJECT = Path(__file__).resolve().parents[1] / "pyproject.toml"
 
-def test_package_has_version() -> None:
-    assert fitcoach.__version__ == "0.1.0"
+
+def test_version_comes_from_pyproject() -> None:
+    expected = tomllib.loads(PYPROJECT.read_text())["project"]["version"]
+
+    assert fitcoach.__version__ == expected

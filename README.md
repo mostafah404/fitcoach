@@ -3,13 +3,13 @@
 Log your weight, workouts and meals, see a forecast of where your progress is heading,
 and chat with an AI coach that answers from your own data.
 
-> 🚧 Work in progress — MVP target: February 2027.
+> 🚧 Work in progress — MVP target: February 2027. Latest: v0.2.0, the backend API.
 
 ## Features (MVP)
 
 | Feature | Status |
 |---|---|
-| Daily logging: weight, workouts, meals | ⬜ planned |
+| Daily logging: weight, workouts, meals | 🟡 API done (v0.2.0), web pages next |
 | Progress dashboard | ⬜ planned |
 | 4-week weight forecast with explanations | ⬜ planned |
 | AI coach chat (LLM with tool calling) | ⬜ planned |
