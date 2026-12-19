@@ -52,6 +52,12 @@ uv run pytest                 # run the tests
 uv run fastapi dev src/fitcoach/api/main.py   # start the API → http://127.0.0.1:8000/docs
 ```
 
+The web app lives in `frontend/` (Node.js 20+):
+
+```bash
+cd frontend && npm install && npm run dev    # → http://localhost:3000
+```
+
 ## Privacy
 
 Personal health data never enters this repository: `data/`, databases and `.env` are
