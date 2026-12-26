@@ -19,5 +19,9 @@ class Settings(BaseSettings):
     usda_api_key: str = ""
     llm_api_key: str = ""
 
+    # Websites allowed to call this API from a browser (CORS). In .env it is written
+    # as JSON: CORS_ORIGINS=["http://localhost:3000","https://fitcoach.vercel.app"]
+    cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
+
 
 settings = Settings()

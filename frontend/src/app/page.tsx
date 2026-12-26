@@ -1,4 +1,6 @@
 // The home page. In the App Router, the file src/app/page.tsx is the page at "/".
+import { ApiStatus } from "@/components/api-status";
+
 // A React component is a function that returns what to show (JSX: HTML-like syntax).
 
 export default function Home() {
@@ -10,6 +12,7 @@ export default function Home() {
         Log weight, meals and workouts, see where your progress is heading, and ask an AI
         coach about your own data.
       </p>
+      <ApiStatus />
     </main>
   );
 }
