@@ -20,6 +20,18 @@ npm run dev        # http://localhost:3000, reloads when you save a file
 | `npm run lint` | Check the code with ESLint |
 | `npm run typecheck` | Check the TypeScript types |
 | `npm run build` | Production build (also type-checks) |
+| `npm run api:types` | Regenerate `src/lib/api/schema.d.ts` from `openapi.json` |
+
+## When the API changes
+
+The TypeScript types come from the backend, in two steps (run from the repo root):
+
+```bash
+uv run python -m fitcoach.api.export_openapi   # API → frontend/openapi.json
+cd frontend && npm run api:types               # openapi.json → TypeScript types
+```
+
+A backend test fails if `openapi.json` is out of date, so you can't forget the first step.
 
 ## Layout
 
@@ -28,4 +40,9 @@ src/app/
   layout.tsx    wraps every page (fonts, <html>, <body>)
   page.tsx      the page at "/"
   globals.css   Tailwind and colour variables
+  providers.tsx TanStack Query (client-side data cache)
+src/lib/api/
+  client.ts     the typed API client (openapi-fetch)
+  schema.d.ts   GENERATED types, don't edit by hand
+src/components/ reusable pieces, e.g. the API status badge
 ```
