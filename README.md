@@ -3,14 +3,14 @@
 Log your weight, workouts and meals, see a forecast of where your progress is heading,
 and chat with an AI coach that answers from your own data.
 
-> 🚧 Work in progress — MVP target: February 2027. Latest: v0.3.0, log your day in the browser.
+> 🚧 Work in progress — MVP target: February 2027. Latest: v0.4.0, log meals and workouts and see your progress.
 
 ## Features (MVP)
 
 | Feature | Status |
 |---|---|
-| Daily logging: weight, workouts, meals | 🟡 Daily log works in the browser (v0.3.0), meals and workouts pages next |
-| Progress dashboard | ⬜ planned |
+| Daily logging: weight, workouts, meals | ✅ done (v0.4.0) |
+| Progress dashboard | 🟡 weight and calories charts (v0.4.0), forecast later |
 | 4-week weight forecast with explanations | ⬜ planned |
 | AI coach chat (LLM with tool calling) | ⬜ planned |
 | Meal text → calories (LLM + USDA FoodData Central) | ⬜ planned |

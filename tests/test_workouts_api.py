@@ -1,6 +1,9 @@
 """API tests for /workouts, which are saved together with their sets."""
 
 from fastapi.testclient import TestClient
+from sqlmodel import Session, select
+
+from fitcoach.db.models import WorkoutSet
 
 PUSH_DAY = {
     "date": "2026-12-10",
@@ -59,3 +62,23 @@ def test_patch_keeps_sets_and_delete_removes_them(client: TestClient) -> None:
     assert len(patched["sets"]) == 3
     assert status == 204
     assert client.get(f"/workouts/{workout['id']}").status_code == 404
+
+
+def test_patch_with_sets_replaces_them(client: TestClient, session: Session) -> None:
+    workout = client.post("/workouts", json=PUSH_DAY).json()
+    new_sets = [
+        {"exercise": "squat", "set_no": 1, "reps": 5, "weight_kg": 90},
+        {"exercise": "squat", "set_no": 2, "reps": 5, "weight_kg": 95},
+    ]
+
+    patched = client.patch(f"/workouts/{workout['id']}", json={"sets": new_sets}).json()
+
+    assert [s["weight_kg"] for s in patched["sets"]] == [90, 95]
+    assert patched["activity"] == "push day"  # not sent, so not changed
+    assert len(session.exec(select(WorkoutSet)).all()) == 2  # old rows are really gone
+
+
+def test_patch_rejects_null_sets(client: TestClient) -> None:
+    workout = client.post("/workouts", json=PUSH_DAY).json()
+
+    assert client.patch(f"/workouts/{workout['id']}", json={"sets": None}).status_code == 422

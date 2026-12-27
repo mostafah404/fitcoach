@@ -62,3 +62,16 @@ export function useSaveDailyLog(date: string, existing: DailyLog | null) {
     onSettled: () => queryClient.invalidateQueries({ queryKey: ALL }),
   });
 }
+
+export function useDeleteDailyLog(date: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: number) => {
+      const { error } = await api.DELETE("/daily-logs/{log_id}", { params: { path: { log_id: id } } });
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.setQueryData(dayKey(date), null),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ALL }),
+  });
+}

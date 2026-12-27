@@ -845,7 +845,7 @@
         "type": "object"
       },
       "WorkoutUpdate": {
-        "description": "Changes the session's own fields. Editing sets comes with the frontend (week 3).",
+        "description": "Changes a session. ``sets``, if sent, REPLACES the whole list of sets.\n\nReplacing is simpler and safer than sending \"change set 2, delete set 4\": the client\nsends the list as it should look, and leaving ``sets`` out keeps them as they are.",
         "properties": {
           "activity": {
             "anyOf": [
@@ -919,6 +919,21 @@
               }
             ],
             "title": "Notes"
+          },
+          "sets": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/WorkoutSetCreate"
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sets"
           }
         },
         "title": "WorkoutUpdate",
@@ -929,7 +944,7 @@
   "info": {
     "description": "Log weight, workouts and meals; get forecasts and coaching.",
     "title": "FitCoach API",
-    "version": "0.3.0"
+    "version": "0.4.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -1617,6 +1632,7 @@
         ]
       },
       "patch": {
+        "description": "Change only the fields sent. Sending ``sets`` replaces all the sets.",
         "operationId": "update_workout_workouts__workout_id__patch",
         "parameters": [
           {
