@@ -15,10 +15,11 @@ export function ApiStatus() {
       return data; // TypeScript knows this is { status, version, demo_mode }
     },
     retry: false,
+    refetchInterval: 30_000, // ask again every 30 s, so the badge stays true
   });
 
   if (isPending) return <Badge tone="neutral">Connecting to API…</Badge>;
-  if (isError) return <Badge tone="bad">API offline. Is the backend running?</Badge>;
+  if (isError) return <Badge tone="bad">API offline</Badge>;
   return <Badge tone="good">API online · v{data.version}</Badge>;
 }
 

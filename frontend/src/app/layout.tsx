@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+
+import { AppShell } from "@/components/app-shell";
+
 import "./globals.css";
 import { Providers } from "./providers";
 
@@ -15,7 +18,8 @@ const geistMono = Geist_Mono({
 
 // Shown in the browser tab and in search results / link previews.
 export const metadata: Metadata = {
-  title: "FitCoach",
+  // Pages set their own title; "%s" is replaced by it, e.g. "Meals · FitCoach".
+  title: { default: "FitCoach", template: "%s · FitCoach" },
   description: "Log weight, meals and workouts, forecast your progress, and chat with an AI coach.",
 };
 
@@ -26,8 +30,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
-        <Providers>{children}</Providers>
+      <body className="min-h-full">
+        <Providers>
+          <AppShell>{children}</AppShell>
+        </Providers>
       </body>
     </html>
   );

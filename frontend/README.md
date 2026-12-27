@@ -38,11 +38,15 @@ A backend test fails if `openapi.json` is out of date, so you can't forget the f
 ```
 src/app/
   layout.tsx    wraps every page (fonts, <html>, <body>)
-  page.tsx      the page at "/"
+  page.tsx      the page at "/" (Today: log your day)
+  meals/, workouts/   the other pages
   globals.css   Tailwind and colour variables
   providers.tsx TanStack Query (client-side data cache)
 src/lib/api/
   client.ts     the typed API client (openapi-fetch)
+  daily-logs.ts hooks to load and save daily logs
+  errors.ts     turns API errors into a readable sentence
   schema.d.ts   GENERATED types, don't edit by hand
-src/components/ reusable pieces, e.g. the API status badge
+src/components/ our components (app-shell = the frame, today/ = the Today page)
+  ui/           shadcn/ui components, added with `npx shadcn add <name>`
 ```
