@@ -12,7 +12,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
       new QueryClient({
         defaultOptions: {
           // Data counts as fresh for 30 s; after that it is re-fetched in the background.
-          queries: { staleTime: 30_000 },
+          // One retry, so a stopped API shows an error quickly instead of after ~7 s.
+          queries: { staleTime: 30_000, retry: 1 },
         },
       }),
   );
