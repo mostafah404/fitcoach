@@ -152,7 +152,10 @@ export interface paths {
         delete: operations["delete_workout_workouts__workout_id__delete"];
         options?: never;
         head?: never;
-        /** Update Workout */
+        /**
+         * Update Workout
+         * @description Change only the fields sent. Sending ``sets`` replaces all the sets.
+         */
         patch: operations["update_workout_workouts__workout_id__patch"];
         trace?: never;
     };
@@ -401,7 +404,10 @@ export interface components {
         };
         /**
          * WorkoutUpdate
-         * @description Changes the session's own fields. Editing sets comes with the frontend (week 3).
+         * @description Changes a session. ``sets``, if sent, REPLACES the whole list of sets.
+         *
+         *     Replacing is simpler and safer than sending "change set 2, delete set 4": the client
+         *     sends the list as it should look, and leaving ``sets`` out keeps them as they are.
          */
         WorkoutUpdate: {
             /** Activity */
@@ -415,6 +421,8 @@ export interface components {
             kind?: components["schemas"]["WorkoutKind"] | null;
             /** Notes */
             notes?: string | null;
+            /** Sets */
+            sets?: components["schemas"]["WorkoutSetCreate"][] | null;
         };
     };
     responses: never;

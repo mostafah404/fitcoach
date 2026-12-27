@@ -2,7 +2,7 @@
 // The menu. It runs in the browser because it needs the current URL to highlight the
 // open page.
 
-import { CalendarCheck, Dumbbell, Utensils } from "lucide-react";
+import { CalendarCheck, ChartLine, Dumbbell, Utensils } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/", label: "Today", icon: CalendarCheck },
   { href: "/meals", label: "Meals", icon: Utensils },
   { href: "/workouts", label: "Workouts", icon: Dumbbell },
+  { href: "/progress", label: "Progress", icon: ChartLine },
 ];
 
 export function MainNav({ variant }: { variant: "sidebar" | "tabs" }) {
@@ -19,7 +20,7 @@ export function MainNav({ variant }: { variant: "sidebar" | "tabs" }) {
   const isTabs = variant === "tabs";
 
   return (
-    <nav aria-label="Main" className={isTabs ? "grid grid-cols-3" : "flex flex-col gap-1"}>
+    <nav aria-label="Main" className={isTabs ? "grid grid-cols-4" : "flex flex-col gap-1"}>
       {LINKS.map(({ href, label, icon: Icon }) => {
         const isActive = pathname === href;
         return (

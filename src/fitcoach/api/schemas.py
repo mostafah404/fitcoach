@@ -119,9 +119,13 @@ class WorkoutRead(WorkoutBase):
 
 
 class WorkoutUpdate(PatchModel):
-    """Changes the session's own fields. Editing sets comes with the frontend (week 3)."""
+    """Changes a session. ``sets``, if sent, REPLACES the whole list of sets.
 
-    not_nullable = frozenset({"date", "kind", "activity", "duration_min"})
+    Replacing is simpler and safer than sending "change set 2, delete set 4": the client
+    sends the list as it should look, and leaving ``sets`` out keeps them as they are.
+    """
+
+    not_nullable = frozenset({"date", "kind", "activity", "duration_min", "sets"})
 
     date: dt.date | None = None
     kind: WorkoutKind | None = None
@@ -129,3 +133,4 @@ class WorkoutUpdate(PatchModel):
     duration_min: float | None = Field(default=None, gt=0, le=600)
     distance_km: float | None = Field(default=None, ge=0, le=500)
     notes: str | None = Field(default=None, max_length=1000)
+    sets: list[WorkoutSetCreate] | None = Field(default=None, max_length=200)

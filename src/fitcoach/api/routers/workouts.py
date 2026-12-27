@@ -52,8 +52,12 @@ def get_workout(workout_id: int, session: SessionDep) -> Workout:
 
 @router.patch("/{workout_id}", response_model=WorkoutRead)
 def update_workout(workout_id: int, data: WorkoutUpdate, session: SessionDep) -> Workout:
+    """Change only the fields sent. Sending ``sets`` replaces all the sets."""
     workout = get_or_404(session, Workout, workout_id)
-    workout.sqlmodel_update(data.model_dump(exclude_unset=True))
+    workout.sqlmodel_update(data.model_dump(exclude_unset=True, exclude={"sets"}))
+    if data.sets is not None:
+        # The old sets are deleted by the relationship's cascade ("delete-orphan").
+        workout.sets = [WorkoutSet(**s.model_dump()) for s in data.sets]
     session.add(workout)
     session.commit()
     session.refresh(workout)

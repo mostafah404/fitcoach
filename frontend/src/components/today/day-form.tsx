@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 
+import { DayPicker } from "@/components/day-picker";
+import { DeleteButton } from "@/components/delete-button";
+import { NumberField } from "@/components/number-field";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,10 +14,12 @@ import {
   type DailyLog,
   type DailyLogValues,
   useDailyLog,
+  useDeleteDailyLog,
   useSaveDailyLog,
 } from "@/lib/api/daily-logs";
 import { errorMessage } from "@/lib/api/errors";
 import { formatDay } from "@/lib/dates";
+import { readNumber, readText } from "@/lib/forms";
 
 type DayFormProps = {
   date: string;
@@ -26,6 +30,8 @@ type DayFormProps = {
 /** The card: picks the day, loads its log, then shows the fields. */
 export function DayForm({ date, today, onDateChange }: DayFormProps) {
   const { data: log, isPending, error } = useDailyLog(date);
+  // Goes up by one after a delete, which gives the form a new `key` and so empties it.
+  const [deletions, setDeletions] = useState(0);
 
   return (
     <Card>
@@ -33,20 +39,7 @@ export function DayForm({ date, today, onDateChange }: DayFormProps) {
         <CardTitle>{date === today ? `Today, ${formatDay(date)}` : formatDay(date)}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="date">Date</Label>
-          <Input
-            id="date"
-            type="date"
-            className="w-44"
-            value={date}
-            max={today}
-            onChange={(event) => {
-              const picked = event.target.value;
-              if (picked && picked <= today) onDateChange(picked);
-            }}
-          />
-        </div>
+        <DayPicker date={date} today={today} onChange={onDateChange} />
 
         {isPending ? (
           <Skeleton className="h-56 w-full" />
@@ -59,15 +52,24 @@ export function DayForm({ date, today, onDateChange }: DayFormProps) {
         ) : (
           // A new `key` makes React start a fresh form, so one day's numbers never
           // stay in the fields when another day is opened.
-          <DayFields key={date} date={date} log={log} />
+          <DayFields
+            key={`${date}-${deletions}`}
+            date={date}
+            log={log}
+            onDeleted={() => setDeletions((count) => count + 1)}
+          />
         )}
       </CardContent>
     </Card>
   );
 }
 
-function DayFields({ date, log }: { date: string; log: DailyLog | null }) {
+type DayFieldsProps = { date: string; log: DailyLog | null; onDeleted: () => void };
+
+function DayFields({ date, log, onDeleted }: DayFieldsProps) {
   const save = useSaveDailyLog(date, log);
+  const remove = useDeleteDailyLog(date);
+  const notesId = useId();
   const [isEmpty, setIsEmpty] = useState(false);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -105,14 +107,21 @@ function DayFields({ date, log }: { date: string; log: DailyLog | null }) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="notes">Notes</Label>
-        <Textarea id="notes" name="notes" maxLength={1000} defaultValue={log?.notes ?? ""} />
+        <Label htmlFor={notesId}>Notes</Label>
+        <Textarea id={notesId} name="notes" maxLength={1000} defaultValue={log?.notes ?? ""} />
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" size="lg" className="px-4" disabled={save.isPending}>
           {save.isPending ? "Saving…" : log ? "Update" : "Save"}
         </Button>
+        {log && (
+          <DeleteButton
+            what={formatDay(date)}
+            isPending={remove.isPending}
+            onConfirm={() => remove.mutate(log.id, { onSuccess: onDeleted })}
+          />
+        )}
         {save.isSuccess && (
           <p role="status" className="text-emerald-700 dark:text-emerald-400">
             Saved
@@ -123,9 +132,9 @@ function DayFields({ date, log }: { date: string; log: DailyLog | null }) {
             Fill in at least one field.
           </p>
         )}
-        {save.isError && (
+        {(save.error ?? remove.error) && (
           <p role="alert" className="text-destructive">
-            {errorMessage(save.error)}
+            {errorMessage(save.error ?? remove.error)}
           </p>
         )}
       </div>
@@ -133,42 +142,11 @@ function DayFields({ date, log }: { date: string; log: DailyLog | null }) {
   );
 }
 
-type NumberFieldProps = {
-  name: string;
-  label: string;
-  defaultValue: number | null | undefined;
-  max: number;
-  min?: number;
-  step?: number | "any";
-};
-
-function NumberField({ name, label, defaultValue, max, min = 0, step = "any" }: NumberFieldProps) {
-  return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={name}>{label}</Label>
-      <Input
-        id={name}
-        name={name}
-        type="number"
-        inputMode={step === 1 ? "numeric" : "decimal"} // which keyboard a phone shows
-        min={min}
-        max={max}
-        step={step}
-        defaultValue={defaultValue ?? ""}
-      />
-    </div>
-  );
-}
-
-/** Form fields are always text: "" means not filled in, "81.4" becomes the number 81.4. */
 function readValues(form: FormData): DailyLogValues {
-  const text = (name: string) => String(form.get(name) ?? "").trim();
-  const number = (name: string) => (text(name) === "" ? null : Number(text(name)));
-
   return {
-    weight_kg: number("weight_kg"),
-    steps: number("steps"),
-    sleep_hours: number("sleep_hours"),
-    notes: text("notes") || null,
+    weight_kg: readNumber(form, "weight_kg"),
+    steps: readNumber(form, "steps"),
+    sleep_hours: readNumber(form, "sleep_hours"),
+    notes: readText(form, "notes"),
   };
 }
